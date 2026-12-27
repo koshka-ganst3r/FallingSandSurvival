@@ -23,6 +23,12 @@ jobs:
         run: echo "CONAN_USER_HOME=${{ github.workspace }}/.conan_home" >> $GITHUB_ENV
         shell: bash
 
+      - name: Patch sdl_gpu recipe
+        run: |
+          find . -name "conanfile.py" -exec sed -i 's|sdl2/2.0.12@bincrafters/stable|sdl/2.0.20|g' {} +
+          find . -name "conanfile.py" -exec sed -i 's|"sdl2"|"sdl"|g' {} +
+        shell: bash
+
       - name: Run setup.sh
         run: yes n | ./setup.sh || if [[ $? -eq 141 ]]; then true; else exit $?; fi
         shell: bash
@@ -30,7 +36,6 @@ jobs:
       - name: Run Conan install
         run: |
           conan remote remove bincrafters || true
-          find . -name "conanfile.py" -exec sed -i 's/sdl2/sdl/g' {} +
           conan install ./FallingSandSurvival/conanfile.txt -g visual_studio --install-folder ./x64/Release/.conan -s arch=x86_64 -s build_type=Release -s compiler.runtime=MD --build=missing --update
         shell: bash
 
