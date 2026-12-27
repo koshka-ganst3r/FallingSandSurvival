@@ -19,7 +19,6 @@ lz4/1.9.2
 visual_studio
 
 [options]
-sdl:iconv=False
 sdl:shared=False
 sdl:sdl2main=False
 sdl_gpu:shared=False
