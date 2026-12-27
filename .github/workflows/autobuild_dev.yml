@@ -23,21 +23,21 @@ jobs:
         run: echo "CONAN_USER_HOME=${{ github.workspace }}/.conan_home" >> $GITHUB_ENV
         shell: bash
 
-      - name: Patch sdl_gpu recipe
-        run: |
-          find . -name "conanfile.py" -exec sed -i 's|sdl2/2.0.12@bincrafters/stable|sdl/2.0.20|g' {} +
-          find . -name "conanfile.py" -exec sed -i 's|"sdl2"|"sdl"|g' {} +
-        shell: bash
-
       - name: Run setup.sh
         run: yes n | ./setup.sh || if [[ $? -eq 141 ]]; then true; else exit $?; fi
         shell: bash
 
-      - name: Run Conan install
+      - name: Patch sdl_gpu and Run Conan install
         run: |
           conan remote remove bincrafters || true
+          RECIPE_DIR=$(find . "$CONAN_USER_HOME" -path "*sdl_gpu*" -name "conanfile.py" -exec dirname {} \; | head -n 1)
+          echo "Found recipe in: $RECIPE_DIR"
+          sed -i "s|sdl2/[^'\"]*|sdl/2.0.20|g" "$RECIPE_DIR/conanfile.py"
+          sed -i "s|'sdl2'|'sdl'|g; s|\"sdl2\"|\"sdl\"|g" "$RECIPE_DIR/conanfile.py"
+          conan export "$RECIPE_DIR" sdl_gpu/20201002@sdl_gpu/20201002
           conan install ./FallingSandSurvival/conanfile.txt -g visual_studio --install-folder ./x64/Release/.conan -s arch=x86_64 -s build_type=Release -s compiler.runtime=MD --build=missing --update
         shell: bash
+
 
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v2
