@@ -28,7 +28,10 @@ jobs:
         shell: bash
 
       - name: Run Conan install
-        run: conan install ./FallingSandSurvival/conanfile.txt -g visual_studio --install-folder ./x64/Release/.conan -s arch=x86_64 -s build_type=Release -s compiler.runtime=MD --build=missing --update
+        run: |
+          conan remote remove bincrafters || true
+          find . -name "conanfile.py" -exec sed -i 's/sdl2/sdl/g' {} +
+          conan install ./FallingSandSurvival/conanfile.txt -g visual_studio --install-folder ./x64/Release/.conan -s arch=x86_64 -s build_type=Release -s compiler.runtime=MD --build=missing --update
         shell: bash
 
       - name: Add msbuild to PATH
